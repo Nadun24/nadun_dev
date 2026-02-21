@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nadun Sameera | Full Stack Engineer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/3/3.1.0/iconify.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bg: '#0A0A0A',
+                        surface: '#141414',
+                        text: '#EEEEEE',
+                        muted: '#888888',
+                        accent: '#D4FF00',
+                        border: '#333333',
+                    },
+                    fontFamily: {
+                        sans: ['Space Grotesk', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        * { cursor: none; }
+        
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background-color: #0A0A0A;
+            color: #EEEEEE;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0A0A0A; }
+        ::-webkit-scrollbar-thumb { background: #333333; }
+        ::-webkit-scrollbar-thumb:hover { background: #D4FF00; }
+
+        /* Custom Cursor */
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #D4FF00;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: transform 0.1s ease;
+        }
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid #D4FF00;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transform: translate(-50%, -50%);
+            transition: all 0.15s ease-out;
+            mix-blend-mode: difference;
+        }
+        
+        /* Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .grid-bg {
+            background-image: linear-gradient(#333333 1px, transparent 1px),
+            linear-gradient(90deg, #333333 1px, transparent 1px);
+            background-size: 60px 60px;
+            background-position: center center;
+        }
+
+        /* Hover Fill Effect */
+        .card-hover {
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            transition: color 0.4s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+        .card-hover::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: #EEEEEE;
+            z-index: -1;
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+        .card-hover:hover::before { transform: translateY(0); }
+        .card-hover:hover { color: #0A0A0A; border-color: #EEEEEE; }
+        .card-hover:hover .accent-text { color: #0A0A0A; }
+        .card-hover:hover .tag-dark { background-color: #0A0A0A; color: #EEEEEE; border-color: #0A0A0A; }
+
+        /* Micro Interaction: Image Skew */
+        .img-skew {
+            transition: transform 0.4s cubic-bezier(0.65, 0, 0.35, 1);
+        }
+        .card-hover:hover .img-skew {
+            transform: scale(1.05) skewY(-2deg);
+        }
+
+        /* Magnetic Button Container */
+        .magnetic-wrap {
+            position: relative;
+            display: inline-block;
+        }
+        .magnetic-item {
+            transition: transform 0.3s cubic-bezier(0.33, 1, 0.68, 1);
+        }
+
+        @keyframes border-dance {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 100% 100%; }
+        }
+        .animated-border {
+            background: linear-gradient(90deg, #D4FF00 50%, transparent 50%);
+            background-size: 20px 2px;
+            height: 2px;
+            animation: border-dance 10s linear infinite;
+        }
+
+        /* 3D Parallax Container */
+        .parallax-container {
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        /* Smooth Scroll Behavior */
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 80px;
+        }
+
+        /* Navbar Auto-Hide */
+        nav {
+            transition: transform 0.3s ease-in-out;
+        }
+
+        nav.nav-hidden {
+            transform: translateY(-100%);
+        }
+
+        @media (max-width: 768px) {
+            * { cursor: auto; }
+            .cursor-dot, .cursor-outline { display: none; }
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot hidden md:block"></div>
+    <div class="cursor-outline hidden md:block"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 mix-blend-difference">
+        <div class="max-w-7xl mx-auto px-6 py-6 flex justify-between items-center">
+            <a href="#" class="font-mono text-xl text-text z-50 magnetic-item">NADUN_<span class="text-accent">DEV</span></a>
+            
+            <div class="hidden md:flex items-center gap-8">
+                <div class="magnetic-wrap"><a href="#articles" class="text-text hover:text-accent transition-colors duration-300 text-sm font-medium tracking-wider magnetic-item">ARTICLES</a></div>
+                <div class="magnetic-wrap"><a href="#work" class="text-text hover:text-accent transition-colors duration-300 text-sm font-medium tracking-wider magnetic-item">WORK</a></div>
+                <div class="magnetic-wrap"><a href="#about" class="text-text hover:text-accent transition-colors duration-300 text-sm font-medium tracking-wider magnetic-item">ABOUT</a></div>
+                <div class="magnetic-wrap"><a href="#stack" class="text-text hover:text-accent transition-colors duration-300 text-sm font-medium tracking-wider magnetic-item">STACK</a></div>
+                <div class="magnetic-wrap">
+                    <a href="#contact" class="border border-text px-5 py-2 text-sm font-medium hover:bg-text hover:text-bg transition-all duration-300 magnetic-item">CONTACT</a>
+                </div>
+            </div>
+
+            <button id="menu-toggle" class="md:hidden text-text z-50">
+                <span class="iconify text-2xl" data-icon="mdi:menu" id="menu-icon"></span>
+            </button>
+        </div>
+
+        <div id="mobile-menu" class="fixed inset-0 bg-bg z-40 flex flex-col items-center justify-center gap-8 transform translate-x-full transition-transform duration-500 ease-in-out">
+            <a href="#articles" class="text-4xl font-medium text-text mobile-link">Articles</a>
+            <a href="#work" class="text-4xl font-medium text-text mobile-link">Work</a>
+            <a href="#about" class="text-4xl font-medium text-text mobile-link">About</a>
+            <a href="#stack" class="text-4xl font-medium text-text mobile-link">Stack</a>
+            <a href="#contact" class="text-4xl font-medium text-accent mobile-link">Contact</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="h-screen relative flex flex-col justify-center px-6 md:px-12 lg:px-24 parallax-container">
+        <div class="max-w-7xl mx-auto w-full grid-bg absolute inset-0 opacity-10"></div>
+        
+        <div class="max-w-7xl mx-auto w-full relative z-10">
+            <div class="flex items-center gap-4 mb-6 reveal">
+                <span class="w-3 h-3 bg-accent rounded-full animate-pulse"></span>
+                <span class="font-mono text-muted text-sm tracking-widest">AVAILABLE FOR WORK</span>
+            </div>
+            
+            <h1 class="text-5xl md:text-8xl lg:text-9xl font-bold leading-none tracking-tight mb-6 reveal" style="transition-delay: 100ms;">
+                <div id="scramble-text" class="scramble-text">FULL STACK</div>
+                <span class="text-transparent" style="-webkit-text-stroke: 2px #EEEEEE;">ENGINEER</span>
+            </h1>
+
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-end mt-12 reveal" style="transition-delay: 200ms;">
+                <p class="font-mono text-muted max-w-md text-sm md:text-base leading-relaxed">
+                    // Backend-focused developer specializing in scalable REST APIs with Laravel & PHP. Experienced in Flutter mobile dev & modern frontend technologies.
+                </p>
+                
+                <a href="#work" class="flex items-center gap-6 mt-8 md:mt-0 group cursor-pointer" aria-label="Scroll to work section">
+                    <span class="text-xs text-muted tracking-widest group-hover:text-accent transition-colors">SCROLL</span>
+                    <div class="w-12 h-12 border border-text rounded-full flex items-center justify-center animate-bounce group-hover:border-accent group-hover:scale-110 transition-all">
+                        <span class="iconify text-accent" data-icon="mdi:arrow-down"></span>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Decorative Code Block with Parallax -->
+        <div id="code-block" class="absolute bottom-12 right-12 hidden lg:block reveal" style="transition-delay: 400ms;">
+            <div class="font-mono text-xs text-border leading-loose bg-surface p-6 border border-border transition-transform duration-100">
+                <div><span class="text-purple-400">class</span> <span class="text-accent">Nadun_Sameera</span> {</div>
+                <div class="pl-4"><span class="text-blue-400">protected</span> $role = <span class="text-green-400">'Full Stack Dev'</span>;</div>
+                <div class="pl-4"><span class="text-blue-400">private</span> $focus = <span class="text-green-400">'Backend & APIs'</span>;</div>
+                <div>}</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Marquee Banner -->
+    <div class="py-4 border-y border-border overflow-hidden whitespace-nowrap">
+        <div class="flex animate-marquee">
+            <span class="text-7xl font-bold text-surface mx-8" style="-webkit-text-stroke: 1px #333333;">LARAVEL</span>
+            <span class="text-7xl font-bold text-text mx-8">PHP</span>
+            <span class="text-7xl font-bold text-surface mx-8" style="-webkit-text-stroke: 1px #333333;">FLUTTER</span>
+            <span class="text-7xl font-bold text-text mx-8">REACT</span>
+            <span class="text-7xl font-bold text-surface mx-8" style="-webkit-text-stroke: 1px #333333;">MYSQL</span>
+            <span class="text-7xl font-bold text-text mx-8">REDIS</span>
+            <span class="text-7xl font-bold text-surface mx-8" style="-webkit-text-stroke: 1px #333333;">LARAVEL</span>
+            <span class="text-7xl font-bold text-text mx-8">DOCKER</span>
+            <span class="text-7xl font-bold text-surface mx-8" style="-webkit-text-stroke: 1px #333333;">NESTJS</span>
+        </div>
+    </div>
+
+    <style>
+        @keyframes marquee { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .animate-marquee { animation: marquee 20s linear infinite; }
+    </style>
+
+    <!-- Articles Section -->
+    <section id="articles" class="py-32 px-6 md:px-12">
+        <div class="max-w-7xl mx-auto">
+            <!-- Section Header -->
+            <div class="flex items-center gap-4 mb-16 reveal">
+                <span class="font-mono text-accent text-sm">01.</span>
+                <h2 class="text-5xl font-bold">Latest Articles</h2>
+            </div>
+
+            <!-- Articles Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+                <!-- Article Card 1 -->
+                <article class="border border-border p-6 flex flex-col justify-between card-hover reveal" style="transition-delay: 100ms;">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-mono text-xs text-accent">01 // System Design</span>
+                            <span class="text-xs text-muted">5 MIN READ</span>
+                        </div>
+                        <h3 class="text-2xl font-bold mt-2 mb-4">Why System Design Matters: A Real Production Failure Story</h3>
+                        <p class="text-muted text-sm leading-relaxed">
+                            This incident was not just a storage issue. It was a system design problem. We did not properly plan for log growth and resource limits. That day, we learned an important lesson about scalability and infrastructure planning.
+                        </p>
+
+                        <!-- Tags -->
+                        <div class="flex flex-wrap gap-2 mt-4">
+                            <span class="tag-dark">System Design</span>
+                            <span class="tag-dark">Production Failure</span>
+                        </div>
+                    </div>
+
+                    <!-- Footer -->
+                    <div class="flex items-center justify-between mt-6 pt-4 border-t border-border">
+                        <span class="text-xs text-muted">JAN 15, 2026</span>
+                        <a href="https://medium.com/@bandarans2000/why-system-design-matters-a-real-production-failure-story-8839eaf7ef8f" target="_blank" rel="noopener noreferrer" class="text-accent hover:text-text transition-colors group">
+                            READ MORE
+                            <span class="iconify inline-block ml-1 group-hover:translate-x-1 transition-transform" data-icon="mdi:arrow-right"></span>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Article Card 2 -->
+                <article class="border border-border p-6 flex flex-col justify-between card-hover reveal" style="transition-delay: 200ms;">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-mono text-xs text-accent">02 //SYSTEM DESIGN</span>
+                            <span class="text-xs text-muted">7 MIN READ</span>
+                        </div>
+                        <h3 class="text-2xl font-bold mt-2 mb-4">Data Availability: A Core Pillar of System Design</h3>
+                        <p class="text-muted text-sm leading-relaxed">
+                            Data availability is one of the most critical aspects of system design.
+                        </p>
+
+                        <div class="flex flex-wrap gap-2 mt-4">
+                            <span class="tag-dark">System Design</span>
+                            <span class="tag-dark">Data Availability</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between mt-6 pt-4 border-t border-border">
+                        <span class="text-xs text-muted">JAN 10, 2026</span>
+                        <a href="https://medium.com/@bandarans2000/data-availability-a-core-pillar-of-system-design-7f2411ed9dd9" target="_blank" rel="noopener noreferrer" class="text-accent hover:text-text transition-colors group">
+                            READ MORE
+                            <span class="iconify inline-block ml-1 group-hover:translate-x-1 transition-transform" data-icon="mdi:arrow-right"></span>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- Article Card 3 -->
+                <article class="border border-border p-6 flex flex-col justify-between card-hover reveal" style="transition-delay: 300ms;">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-mono text-xs text-accent">03 // TUTORIAL</span>
+                            <span class="text-xs text-muted">10 MIN READ</span>
+                        </div>
+                        <h3 class="text-2xl font-bold mt-2 mb-4">Solving Redis Atomicity Issues: A Beginner’s Guide</h3>
+                        <p class="text-muted text-sm leading-relaxed">
+                            Learn how to solve Redis atomicity issues in distributed systems.
+                        </p>
+
+                        <div class="flex flex-wrap gap-2 mt-4">
+                            <span class="tag-dark">Redis</span>
+                            <span class="tag-dark">Distributed Systems</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between mt-6 pt-4 border-t border-border">
+                        <span class="text-xs text-muted">JAN 5, 2026</span>
+                        <a href="https://medium.com/@bandarans2000/solving-redis-atomicity-issues-a-beginners-guide-c9a8fc206417" target="_blank" rel="noopener noreferrer" class="text-accent hover:text-text transition-colors group">
+                            READ MORE
+                            <span class="iconify inline-block ml-1 group-hover:translate-x-1 transition-transform" data-icon="mdi:arrow-right"></span>
+                        </a>
+                    </div>
+                </article>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Work -->
+    <section id="work" class="py-32 px-6 md:px-12">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-center gap-4 mb-16 reveal">
+                <span class="font-mono text-accent text-sm">02.</span>
+                <h2 class="text-5xl font-bold">Featured Projects</h2>
+            </div>
+
+            <!-- Bento Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <!-- Project 1 (Large) -->
+                <div class="md:col-span-2 md:row-span-2 border border-border p-6 flex flex-col justify-between card-hover reveal" style="transition-delay: 100ms;">
+                    <div>
+                        <span class="font-mono text-xs text-muted">01 // BACKEND SYSTEM</span>
+                        <h3 class="text-3xl font-bold mt-2 mb-4">Cango<br>Backend</h3>
+                        <p class="text-muted text-sm">Scalable REST API system with Redis caching, optimized DB queries, and concurrency handling. Complete coupon & inventory modules.</p>
+                    </div>
+                    <div class="mt-8 relative group overflow-hidden">
+                        <img src="https://cango.lk/_next/image?url=%2F_next%2Fstatic%2Fmedia%2Fhero-desktop.9772c3e1.png&w=3840&q=75" alt="Cango Backend" class="w-full h-64 object-cover grayscale group-hover:grayscale-0 transition-all duration-700 img-skew">
+                        <div class="absolute bottom-4 left-4 flex gap-2">
+                            <span class="tag-dark px-3 py-1 bg-bg text-xs font-mono border border-border transition-colors duration-300">LARAVEL</span>
+                            <span class="tag-dark px-3 py-1 bg-bg text-xs font-mono border border-border transition-colors duration-300">REDIS</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Project 2 (Small) -->
+                <div class="md:col-span-2 border border-border p-6 flex flex-col justify-between card-hover reveal" style="transition-delay: 200ms;">
+                    <div>
+                        <span class="font-mono text-xs text-muted">02 // FOOD DELIVERY API</span>
+                        <h3 class="text-3xl font-bold mt-2">Cango Eats</h3>
+                        <p class="text-muted text-sm mt-2">Backend for food delivery with driver assignment logic & real-time ride tracking.</p>
+                    </div>
+                    <div class="flex justify-end mt-4 overflow-hidden">
+                        <img src="https://picsum.photos/seed/food-delivery/400/200" alt="Cango Eats" class="w-3/4 h-32 object-cover grayscale hover:grayscale-0 transition-all duration-700 img-skew">
+                    </div>
+                </div>
+
+                <!-- Project 3 (Small) -->
+                <div class="border border-border p-6 flex flex-col justify-between card-hover reveal" style="transition-delay: 300ms;">
+                    <span class="font-mono text-xs text-muted">03 // MOBILE APP</span>
+                    <h3 class="text-2xl font-bold mt-2">Cango Driver</h3>
+                    <p class="text-xs text-muted mt-1">Flutter App with MobX state management.</p>
+                    <div class="mt-4 h-20 overflow-hidden">
+                        <img src="https://picsum.photos/seed/mobile-app-ui/300/200" alt="Cango Driver" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700 img-skew">
+                    </div>
+                </div>
+
+                <!-- Project 4 (Small) -->
+                <div class="border border-border p-6 flex flex-col justify-between card-hover reveal" style="transition-delay: 400ms;">
+                    <span class="font-mono text-xs text-muted">04 // TOUR PLATFORM</span>
+                    <h3 class="text-2xl font-bold mt-2">All Island Tours</h3>
+                    <p class="text-xs text-muted mt-1">Hotel & booking workflow management.</p>
+                    <div class="mt-4 h-20 overflow-hidden">
+                        <img src="https://picsum.photos/seed/travel-tour/300/200" alt="Tours" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700 img-skew">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About & Skills -->
+    <section id="about" class="py-32 px-6 md:px-12 bg-surface">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16">
+            <!-- Left: Bio -->
+            <div class="reveal">
+                <div class="flex items-center gap-4 mb-8">
+                    <span class="font-mono text-accent text-sm">03.</span>
+                    <h2 class="text-5xl font-bold">About Me</h2>
+                </div>
+                <div class="space-y-6 text-muted leading-relaxed">
+                    <p>
+                        I'm a <span class="text-text">Backend-Focused Full Stack Engineer</span> and recent graduate (B.Sc. Hons, USJ) based in Kurunegala, Sri Lanka. I specialize in building robust, scalable web applications using <span class="text-text">Laravel</span> and modern backend architectures.
+                    </p>
+                    <p>
+                        My expertise lies in designing secure RESTful APIs, optimizing database performance with MySQL & Redis, and implementing clean architecture principles like the Repository Pattern. I also have hands-on experience in cross-platform mobile development with Flutter.
+                    </p>
+                </div>
+                
+                <div class="mt-12 flex items-center gap-8 border-t border-border pt-8">
+                    <div>
+                        <h4 class="text-4xl font-bold text-text">2025</h4>
+                        <span class="text-xs font-mono text-muted">GRADUATED (USJ)</span>
+                    </div>
+                    <div class="w-px h-12 bg-border"></div>
+                    <div>
+                        <h4 class="text-4xl font-bold text-text">May '24</h4>
+                        <span class="text-xs font-mono text-muted">STARTED AT CEYTECH</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Skills -->
+            <div id="stack" class="reveal" style="transition-delay: 200ms;">
+                <div class="flex items-center gap-4 mb-8">
+                    <span class="font-mono text-accent text-sm">04.</span>
+                    <h2 class="text-5xl font-bold">Tech Stack</h2>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- Skill Items -->
+                    <div class="border border-border p-4 bg-bg hover:border-accent transition-colors group">
+                        <span class="iconify text-4xl text-text group-hover:text-accent transition-colors" data-icon="mdi:language-php"></span>
+                        <h4 class="font-bold mt-4">Laravel / PHP</h4>
+                        <p class="text-xs text-muted mt-1">Backend Core</p>
+                    </div>
+                    <div class="border border-border p-4 bg-bg hover:border-accent transition-colors group">
+                        <span class="iconify text-4xl text-text group-hover:text-accent transition-colors" data-icon="mdi:database"></span>
+                        <h4 class="font-bold mt-4">MySQL & Redis</h4>
+                        <p class="text-xs text-muted mt-1">Databases & Caching</p>
+                    </div>
+                    <div class="border border-border p-4 bg-bg hover:border-accent transition-colors group">
+                        <span class="iconify text-4xl text-text group-hover:text-accent transition-colors" data-icon="mdi:cellphone-link"></span>
+                        <h4 class="font-bold mt-4">Flutter</h4>
+                        <p class="text-xs text-muted mt-1">Mobile Apps</p>
+                    </div>
+                    <div class="border border-border p-4 bg-bg hover:border-accent transition-colors group">
+                        <span class="iconify text-4xl text-text group-hover:text-accent transition-colors" data-icon="mdi:react"></span>
+                        <h4 class="font-bold mt-4">React / NestJS</h4>
+                        <p class="text-xs text-muted mt-1">Frontend & Node</p>
+                    </div>
+                </div>
+                
+                <div class="mt-8 border border-border p-4 bg-bg">
+                    <h5 class="font-mono text-xs text-muted mb-3">TOOLS & INFRASTRUCTURE</h5>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="px-3 py-1 border border-border text-xs font-mono">Docker</span>
+                        <span class="px-3 py-1 border border-border text-xs font-mono">Git</span>
+                        <span class="px-3 py-1 border border-border text-xs font-mono">Linux</span>
+                        <span class="px-3 py-1 border border-border text-xs font-mono">RabbitMQ</span>
+                        <span class="px-3 py-1 border border-border text-xs font-mono">REST APIs</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experience Timeline -->
+    <section class="py-32 px-6 md:px-12">
+        <div class="max-w-7xl mx-auto">
+            <div class="flex items-center gap-4 mb-16 reveal">
+                <span class="font-mono text-accent text-sm">05.</span>
+                <h2 class="text-5xl font-bold">Experience</h2>
+            </div>
+
+            <div class="space-y-12 border-l-2 border-border ml-4 md:ml-6 pl-8 md:pl-12">
+                <!-- Role 1 -->
+                <div class="reveal" style="transition-delay: 100ms;">
+                    <div class="flex flex-col md:flex-row md:items-center mb-4">
+                        <h3 class="text-2xl font-bold text-text">Software Engineer (Full Stack)</h3>
+                        <span class="md:ml-auto font-mono text-accent text-sm">May 2024 - Present</span>
+                    </div>
+                    <p class="text-muted mb-4">Ceytech System Solutions</p>
+                    <ul class="list-disc list-inside text-sm text-muted space-y-2">
+                        <li>Developed secure, scalable RESTful APIs using Laravel.</li>
+                        <li>Implemented Redis caching and Repository pattern for optimized performance.</li>
+                        <li>Built core modules: Coupon Management, Booking Systems, Inventory Management.</li>
+                    </ul>
+                </div>
+
+                <!-- Role 2 -->
+                <div class="reveal" style="transition-delay: 200ms;">
+                    <div class="flex flex-col md:flex-row md:items-center mb-4">
+                        <h3 class="text-2xl font-bold text-text">Software Engineer Intern</h3>
+                        <span class="md:ml-auto font-mono text-accent text-sm">May 2024 - Nov 2024</span>
+                    </div>
+                    <p class="text-muted mb-4">Ceytech System Solutions</p>
+                    <ul class="list-disc list-inside text-sm text-muted space-y-2">
+                        <li>Developed responsive mobile UI components with Flutter & MobX.</li>
+                        <li>Integrated mobile apps with backend APIs and assisted in bug fixing.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-32 px-6 md:px-12 relative bg-surface">
+        <div class="max-w-7xl mx-auto text-center">
+            <div class="reveal">
+                <span class="font-mono text-accent text-sm">06. CONTACT</span>
+                <h2 class="text-6xl md:text-8xl font-bold mt-4 mb-8">Let's Build<br>Together</h2>
+                
+                <div class="magnetic-wrap inline-block">
+                    <a href="mailto:bandarans2000@gmail.com" class="magnetic-item group">
+                        <div class="px-8 py-4 border-2 border-text text-text font-mono text-lg hover:bg-text hover:text-bg transition-all duration-300 flex items-center gap-4">
+                            <span>bandarans2000@gmail.com</span>
+                            <span class="iconify group-hover:rotate-45 transition-transform duration-300" data-icon="mdi:arrow-top-right"></span>
+                        </div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="mt-24 flex justify-center gap-8 reveal" style="transition-delay: 200ms;">
+                <a href="https://linkedin.com/in/nadun-sameera" target="_blank" class="text-muted hover:text-accent transition-colors border-b border-transparent hover:border-accent pb-1">LinkedIn</a>
+                <a href="https://github.com/Nadun24" target="_blank" class="text-muted hover:text-accent transition-colors border-b border-transparent hover:border-accent pb-1">GitHub</a>
+                <a href="https://medium.com/@bandarans2000" target="_blank" class="text-muted hover:text-accent transition-colors border-b border-transparent hover:border-accent pb-1">Medium</a>
+                <a href="tel:+94758100153" class="text-muted hover:text-accent transition-colors border-b border-transparent hover:border-accent pb-1">Phone</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-8 border-t border-border">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center text-muted text-xs font-mono">
+            <span>© 2026 NADUN SAMEERA. ALL RIGHTS RESERVED.</span>
+            <span>BUILT WITH LARAVEL & TAILWIND</span>
+        </div>
+    </footer>
+
+    <script>
+        // --- 1. Custom Cursor Logic ---
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+
+            cursorOutline.style.left = `${posX}px`;
+            cursorOutline.style.top = `${posY}px`;
+        });
+
+        // --- 2. Text Scramble Effect ---
+        class TextScramble {
+            constructor(el) {
+                this.el = el;
+                this.chars = '!<>-_\\/[]{}—=+*^?#_';
+                this.frameRequest = null;
+                this.frame = 0;
+                this.update = this.update.bind(this);
+            }
+            setText(newText) {
+                const oldText = this.el.innerText;
+                const length = Math.max(oldText.length, newText.length);
+                const promise = new Promise((resolve) => this.resolve = resolve);
+                this.queue = [];
+                for (let i = 0; i < length; i++) {
+                    const from = oldText[i] || '';
+                    const to = newText[i] || '';
+                    const start = Math.floor(Math.random() * 40);
+                    const end = start + Math.floor(Math.random() * 40);
+                    this.queue.push({ from, to, start, end });
+                }
+                cancelAnimationFrame(this.frameRequest);
+                this.frame = 0;
+                this.update();
+                return promise;
+            }
+            update() {
+                let output = '';
+                let complete = 0;
+                for (let i = 0, n = this.queue.length; i < n; i++) {
+                    let { from, to, start, end, char } = this.queue[i];
+                    if (this.frame >= end) {
+                        complete++;
+                        output += to;
+                    } else if (this.frame >= start) {
+                        if (!char || Math.random() < 0.28) {
+                            char = this.randomChar();
+                            this.queue[i].char = char;
+                        }
+                        output += `<span class="text-accent">${char}</span>`;
+                    } else {
+                        output += from;
+                    }
+                }
+                this.el.innerHTML = output;
+                if (complete === this.queue.length) {
+                    this.resolve();
+                } else {
+                    this.frameRequest = requestAnimationFrame(this.update);
+                    this.frame++;
+                }
+            }
+            randomChar() {
+                return this.chars[Math.floor(Math.random() * this.chars.length)];
+            }
+        }
+
+        // Init Scramble
+        const el = document.getElementById('scramble-text');
+        const fx = new TextScramble(el);
+        fx.setText('FULL STACK');
+
+        // --- 3. Magnetic Buttons ---
+        const magneticItems = document.querySelectorAll('.magnetic-item');
+        
+        magneticItems.forEach(item => {
+            const wrapper = item.closest('.magnetic-wrap') || item.parentElement;
+            
+            wrapper.addEventListener('mousemove', (e) => {
+                const rect = item.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                
+                // Magnetic strength (lower = stronger)
+                item.style.transform = `translate(${x * 0.3}px, ${y * 0.3}px)`;
+            });
+            
+            wrapper.addEventListener('mouseleave', () => {
+                item.style.transform = 'translate(0px, 0px)';
+            });
+        });
+
+        // --- 4. Parallax on Hero Code Block ---
+        const codeBlock = document.getElementById('code-block');
+        
+        window.addEventListener('mousemove', (e) => {
+            // Only run on desktop
+            if(window.innerWidth < 768) return;
+            
+            const x = (window.innerWidth / 2 - e.pageX) / 30;
+            const y = (window.innerHeight / 2 - e.pageY) / 30;
+            
+            if(codeBlock) {
+                codeBlock.style.transform = `translateY(0) rotateX(${y}deg) rotateY(${-x}deg)`;
+            }
+        });
+
+        // --- 5. Intersection Observer for Reveal ---
+        const reveals = document.querySelectorAll('.reveal');
+        
+        const revealCallback = (entries) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        };
+
+        const observer = new IntersectionObserver(revealCallback, {
+            threshold: 0.1,
+            rootMargin: "0px 0px -50px 0px"
+        });
+
+        reveals.forEach(reveal => observer.observe(reveal));
+
+        // --- Mobile Menu Toggle ---
+        const menuToggle = document.getElementById('menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIcon = document.getElementById('menu-icon');
+        let isOpen = false;
+
+        menuToggle.addEventListener('click', () => {
+            if(!isOpen) {
+                mobileMenu.classList.remove('translate-x-full');
+                mobileMenu.classList.add('translate-x-0');
+                menuIcon.setAttribute('data-icon', 'mdi:close');
+                document.body.style.overflow = 'hidden';
+            } else {
+                mobileMenu.classList.remove('translate-x-0');
+                mobileMenu.classList.add('translate-x-full');
+                menuIcon.setAttribute('data-icon', 'mdi:menu');
+                document.body.style.overflow = 'auto';
+            }
+            isOpen = !isOpen;
+        });
+
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.remove('translate-x-0');
+                mobileMenu.classList.add('translate-x-full');
+                menuIcon.setAttribute('data-icon', 'mdi:menu');
+                document.body.style.overflow = 'auto';
+                isOpen = false;
+            });
+        });
+
+        // --- Navbar Auto-Hide on Scroll ---
+        const navbar = document.querySelector('nav');
+        let lastScrollY = window.scrollY;
+        let ticking = false;
+
+        function updateNavbar() {
+            const currentScrollY = window.scrollY;
+
+            // Show navbar when scrolling up or at top
+            if (currentScrollY < lastScrollY || currentScrollY < 100) {
+                navbar.classList.remove('nav-hidden');
+            }
+            // Hide navbar when scrolling down (after 100px)
+            else if (currentScrollY > 100 && currentScrollY > lastScrollY) {
+                navbar.classList.add('nav-hidden');
+            }
+
+            lastScrollY = currentScrollY;
+            ticking = false;
+        }
+
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                window.requestAnimationFrame(updateNavbar);
+                ticking = true;
+            }
+        });
+    </script>
+</body>
+</html>
